@@ -1,9 +1,10 @@
 {
     "name": "autotab",
     "displayName": "AutoTab",
-    "description": "Lightweight FIM inline autocomplete for code and comments across all file types via llama-server.",
-    "version": "0.1.0",
+    "description": "Lightweight FIM inline autocomplete for code and comments across all file types via LM Studio, llama.cpp, or any OpenAI-compatible server.",
+    "version": "0.2.0",
     "publisher": "GamerFrom93",
+    "icon": "AutoTab.png",
     "engines": {
         "vscode": "^1.90.0"
     },
@@ -18,6 +19,10 @@
     "contributes": {
         "commands": [
             {
+                "command": "autotab.configure",
+                "title": "AutoTab: Configure Server"
+            },
+            {
                 "command": "autotab.toggle",
                 "title": "AutoTab: Toggle Autocomplete"
             },
@@ -26,78 +31,125 @@
                 "title": "AutoTab: Trigger Inline Suggestion"
             }
         ],
+        "walkthroughs": [
+            {
+                "id": "autotab.setup",
+                "title": "AutoTab Setup",
+                "description": "Connect AutoTab to your local or self-hosted FIM model.",
+                "steps": [
+                    {
+                        "id": "autotab.setup.server",
+                        "title": "Configure Your Model Endpoint",
+                        "description": "Set your server URL (LM Studio, llama.cpp, or Ollama), model name, and optional API key.\n[Open Server Setup](command:autotab.configure)",
+                        "media": {
+                            "markdown": "README.md"
+                        }
+                    }
+                ]
+            }
+        ],
         "configuration": {
             "title": "AutoTab",
             "properties": {
                 "autotab.enabled": {
                     "type": "boolean",
                     "default": true,
+                    "order": 1,
                     "description": "Enable or disable AutoTab inline completions."
+                },
+                "autotab.backend": {
+                    "type": "string",
+                    "default": "auto",
+                    "order": 2,
+                    "enum": [
+                        "auto",
+                        "openai-v1",
+                        "llama-infill"
+                    ],
+                    "enumDescriptions": [
+                        "Detect automatically from the Endpoint URL (/infill uses llama.cpp native infill; everything else uses /v1/completions).",
+                        "OpenAI-compatible /v1/completions endpoint (LM Studio, Ollama, vLLM) wrapped with FIM tokens.",
+                        "Native llama.cpp llama-server /infill endpoint (uses the server's built-in FIM template)."
+                    ],
+                    "description": "API protocol used to communicate with your hosted model."
                 },
                 "autotab.endpoint": {
                     "type": "string",
                     "default": "http://127.0.0.1:1234/v1",
-                    "description": "OpenAI-compatible /v1 base URL (LM Studio) or llama-server /infill URL (e.g. http://strix:8080/infill)."
+                    "order": 3,
+                    "description": "Base URL for /v1 servers (e.g. http://127.0.0.1:1234/v1) or full /infill URL for llama.cpp (e.g. http://localhost:8080/infill)."
                 },
                 "autotab.model": {
                     "type": "string",
                     "default": "granite-4.0-h-micro",
-                    "description": "Model identifier sent to OpenAI-compatible /v1/completions servers."
+                    "order": 4,
+                    "description": "Model identifier sent to /v1/completions servers (ignored by llama.cpp /infill)."
                 },
                 "autotab.apiKey": {
                     "type": "string",
                     "default": "1234",
-                    "description": "Bearer API key (LM Studio local server uses 1234)."
+                    "order": 5,
+                    "description": "Optional Bearer API key (leave blank if your server does not require authentication)."
                 },
                 "autotab.fimPrefixTag": {
                     "type": "string",
-                    "default": "<|fim_prefix|>",
-                    "description": "FIM prefix token for /v1/completions mode (Granite 4.0 and Qwen2.5/3-Coder)."
+                    "default": "",
+                    "order": 6,
+                    "description": "Optional FIM prefix token for /v1/completions mode (defaults to <|fim_prefix|> when blank)."
                 },
                 "autotab.fimSuffixTag": {
                     "type": "string",
-                    "default": "<|fim_suffix|>",
-                    "description": "FIM suffix token for /v1/completions mode."
+                    "default": "",
+                    "order": 7,
+                    "description": "Optional FIM suffix token for /v1/completions mode (defaults to <|fim_suffix|> when blank)."
                 },
                 "autotab.fimMiddleTag": {
                     "type": "string",
-                    "default": "<|fim_middle|>",
-                    "description": "FIM middle token for /v1/completions mode."
+                    "default": "",
+                    "order": 8,
+                    "description": "Optional FIM middle token for /v1/completions mode (defaults to <|fim_middle|> when blank)."
                 },
                 "autotab.debounceMs": {
                     "type": "number",
                     "default": 180,
                     "minimum": 0,
+                    "order": 9,
                     "description": "Milliseconds to wait after typing stops before requesting completion."
                 },
                 "autotab.maxPrefixChars": {
                     "type": "number",
                     "default": 12000,
+                    "order": 10,
                     "description": "Maximum characters before the cursor sent as prefix."
                 },
                 "autotab.maxSuffixChars": {
                     "type": "number",
                     "default": 4000,
+                    "order": 11,
                     "description": "Maximum characters after the cursor sent as suffix."
                 },
                 "autotab.maxTokensCode": {
                     "type": "number",
                     "default": 128,
+                    "order": 12,
                     "description": "Maximum tokens to generate when completing code."
                 },
                 "autotab.maxTokensComment": {
                     "type": "number",
                     "default": 160,
+                    "order": 13,
                     "description": "Maximum tokens to generate when completing comments or prose."
                 },
                 "autotab.temperature": {
                     "type": "number",
                     "default": 0.1,
+                    "order": 14,
                     "description": "Sampling temperature for FIM completions."
                 },
                 "autotab.includeOpenTabs": {
                     "type": "boolean",
                     "default": true,
+                    "order": 15,
                     "description": "Include snippets from other visible editor tabs for cross-file context."
                 },
                 "autotab.excludePatterns": {
@@ -111,6 +163,7 @@
                     "items": {
                         "type": "string"
                     },
+                    "order": 16,
                     "description": "Glob patterns for files where AutoTab will never send context."
                 }
             }
@@ -123,12 +176,12 @@
     "scripts": {
         "compile": "tsc -p ./",
         "watch": "tsc -watch -p ./",
-        "package": "vsce package --allow-missing-repository"
+        "package": "vsce package"
     },
     "devDependencies": {
         "@types/node": "^20.11.0",
         "@types/vscode": "^1.90.0",
-        "@vscode/vsce": "^3.2.0",
+        "@vscode/vsce": "^4.1.1",
         "typescript": "^5.5.0"
     }
 }
