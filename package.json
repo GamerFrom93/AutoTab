@@ -1,0 +1,134 @@
+{
+    "name": "autotab",
+    "displayName": "AutoTab",
+    "description": "Lightweight FIM inline autocomplete for code and comments across all file types via llama-server.",
+    "version": "0.1.0",
+    "publisher": "GamerFrom93",
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "categories": [
+        "Programming Languages",
+        "Other"
+    ],
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "main": "./out/extension.js",
+    "contributes": {
+        "commands": [
+            {
+                "command": "autotab.toggle",
+                "title": "AutoTab: Toggle Autocomplete"
+            },
+            {
+                "command": "autotab.trigger",
+                "title": "AutoTab: Trigger Inline Suggestion"
+            }
+        ],
+        "configuration": {
+            "title": "AutoTab",
+            "properties": {
+                "autotab.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable or disable AutoTab inline completions."
+                },
+                "autotab.endpoint": {
+                    "type": "string",
+                    "default": "http://127.0.0.1:1234/v1",
+                    "description": "OpenAI-compatible /v1 base URL (LM Studio) or llama-server /infill URL (e.g. http://strix:8080/infill)."
+                },
+                "autotab.model": {
+                    "type": "string",
+                    "default": "granite-4.0-h-micro",
+                    "description": "Model identifier sent to OpenAI-compatible /v1/completions servers."
+                },
+                "autotab.apiKey": {
+                    "type": "string",
+                    "default": "1234",
+                    "description": "Bearer API key (LM Studio local server uses 1234)."
+                },
+                "autotab.fimPrefixTag": {
+                    "type": "string",
+                    "default": "<|fim_prefix|>",
+                    "description": "FIM prefix token for /v1/completions mode (Granite 4.0 and Qwen2.5/3-Coder)."
+                },
+                "autotab.fimSuffixTag": {
+                    "type": "string",
+                    "default": "<|fim_suffix|>",
+                    "description": "FIM suffix token for /v1/completions mode."
+                },
+                "autotab.fimMiddleTag": {
+                    "type": "string",
+                    "default": "<|fim_middle|>",
+                    "description": "FIM middle token for /v1/completions mode."
+                },
+                "autotab.debounceMs": {
+                    "type": "number",
+                    "default": 180,
+                    "minimum": 0,
+                    "description": "Milliseconds to wait after typing stops before requesting completion."
+                },
+                "autotab.maxPrefixChars": {
+                    "type": "number",
+                    "default": 12000,
+                    "description": "Maximum characters before the cursor sent as prefix."
+                },
+                "autotab.maxSuffixChars": {
+                    "type": "number",
+                    "default": 4000,
+                    "description": "Maximum characters after the cursor sent as suffix."
+                },
+                "autotab.maxTokensCode": {
+                    "type": "number",
+                    "default": 128,
+                    "description": "Maximum tokens to generate when completing code."
+                },
+                "autotab.maxTokensComment": {
+                    "type": "number",
+                    "default": 160,
+                    "description": "Maximum tokens to generate when completing comments or prose."
+                },
+                "autotab.temperature": {
+                    "type": "number",
+                    "default": 0.1,
+                    "description": "Sampling temperature for FIM completions."
+                },
+                "autotab.includeOpenTabs": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Include snippets from other visible editor tabs for cross-file context."
+                },
+                "autotab.excludePatterns": {
+                    "type": "array",
+                    "default": [
+                        "**/.env*",
+                        "**/*.pem",
+                        "**/*.key",
+                        "**/auth.txt"
+                    ],
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Glob patterns for files where AutoTab will never send context."
+                }
+            }
+        }
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/GamerFrom93/AutoTab.git"
+    },
+    "scripts": {
+        "compile": "tsc -p ./",
+        "watch": "tsc -watch -p ./",
+        "package": "vsce package --allow-missing-repository"
+    },
+    "devDependencies": {
+        "@types/node": "^20.11.0",
+        "@types/vscode": "^1.90.0",
+        "@vscode/vsce": "^3.2.0",
+        "typescript": "^5.5.0"
+    }
+}
